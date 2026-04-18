@@ -1,13 +1,7 @@
 import streamlit as st
-import google.generativeai as genai
-from dotenv import load_dotenv
-import os
+from google import genai
 
-load_dotenv()
-
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
-
-model = genai.GenerativeModel("gemini-1.5-flash-002")
+client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -24,7 +18,10 @@ if prompt := st.chat_input("Digite sua mensagem..."):
         st.markdown(prompt)
 
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model="gemini-1.5-flash",
+            contents=prompt
+        )
         st.session_state.messages.append({"role": "assistant", "content": response.text})
         with st.chat_message("assistant"):
             st.markdown(response.text)
